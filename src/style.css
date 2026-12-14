@@ -1,0 +1,121 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #10231c;
+  color: #f2efe6;
+}
+
+body {
+  margin: 0;
+}
+
+#app {
+  box-sizing: border-box;
+  height: 100dvh;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  display: grid;
+  grid-template:
+    'corner top .' 1fr
+    'left center right' 1.4fr
+    '. bottom .' 1fr
+    / 1fr 1.6fr 1fr;
+  gap: 8px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 2px solid #3f6354;
+  border-radius: 16px;
+  background: #1a362b;
+}
+
+.seat {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  white-space: nowrap;
+}
+
+.seat[data-place='bottom'] {
+  grid-area: bottom;
+}
+
+.seat[data-place='right'] {
+  grid-area: right;
+}
+
+.seat[data-place='top'] {
+  grid-area: top;
+}
+
+.seat[data-place='left'] {
+  grid-area: left;
+}
+
+/* Each label reads upright for the Player sitting on that side. */
+.seat[data-place='right'] span {
+  rotate: -90deg;
+}
+
+.seat[data-place='top'] span {
+  rotate: 180deg;
+}
+
+.seat[data-place='left'] span {
+  rotate: 90deg;
+}
+
+.seat[aria-current] {
+  background: #f4c542;
+  border-color: #fff3c4;
+  color: #10231c;
+  font-size: min(5rem, 20vw);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.center {
+  grid-area: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.choices button {
+  padding: 16px 24px;
+}
+
+.choices button[aria-pressed='true'] {
+  background: #f2efe6;
+  color: #10231c;
+}
+
+.end {
+  grid-area: corner;
+  align-self: start;
+  justify-self: start;
+  padding: 12px 8px;
+  font-size: 0.875rem;
+}
