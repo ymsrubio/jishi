@@ -99,15 +99,68 @@ button {
 
 .choices {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .choices button {
-  padding: 16px 24px;
+  padding: 12px 8px;
 }
 
-.choices button[aria-pressed='true'] {
+.length {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.presets button,
+.length input {
+  min-height: 44px;
+  font-size: 1rem;
+}
+
+.presets button {
+  min-width: 56px;
+}
+
+.length input {
+  box-sizing: border-box;
+  width: 120px;
+  font-family: inherit;
+  text-align: center;
+  color: inherit;
+  border: 2px solid #3f6354;
+  border-radius: 12px;
+  background: #1a362b;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.length input[aria-invalid] {
+  border-color: #ff8a7a;
+}
+
+.length small {
+  color: #ff8a7a;
+}
+
+.length small:empty {
+  display: none;
+}
+
+.center p {
+  margin: 0;
+}
+
+.choices button[aria-pressed='true'],
+.presets button[aria-pressed='true'] {
   background: #f2efe6;
   color: #10231c;
 }

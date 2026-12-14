@@ -55,3 +55,18 @@ test("only a tap on a Seat starts a Hand, and until then there's no Countdown", 
   expect(table).toEqual(newTable())
   expect(remainingMs(table, 0)).toBe(0)
 })
+
+test('a Turn Length chosen before play sets where each Countdown starts', () => {
+  const table = play(newTable(), [{ type: 'chooseTurnLength', turnSeconds: 30 }, 0], [{ type: 'tapSeat', seat: 0 }, 0])
+  expect(remainingMs(table, 0)).toBe(30000)
+})
+
+test('the Turn Length cannot change during a Hand', () => {
+  const table = play(newTable(), [{ type: 'tapSeat', seat: 0 }, 0], [{ type: 'chooseTurnLength', turnSeconds: 30 }, 0])
+  expect(table).toMatchObject({ seat: 0, settings: { turnSeconds: 15 } })
+})
+
+test('a phone can start from a remembered Turn Length', () => {
+  const table = play(newTable(4, 20), [{ type: 'tapSeat', seat: 0 }, 0])
+  expect(remainingMs(table, 0)).toBe(20000)
+})
