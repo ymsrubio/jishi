@@ -1,4 +1,6 @@
 import './style.css'
+import { namesDialog } from './namesDialog'
+import { loadPlayerNames, playerName, savePlayerNames } from './playerNames'
 import { loadSeatCount, saveSeatCount } from './seatCount'
 import { act, newTable, remainingMs, type Action, type SeatCount } from './table'
 
@@ -10,10 +12,12 @@ const places: Record<SeatCount, string[]> = {
 
 const storage = () => localStorage
 let table = newTable(loadSeatCount(storage))
+const names = loadPlayerNames(storage)
 
 const app = document.querySelector<HTMLElement>('#app')!
 app.innerHTML = `
-  <button type="button" class="end" data-end>End Hand</button>
+  <button type="button" class="corner" data-end>End Hand</button>
+  <button type="button" class="corner" data-names>Names</button>
   ${places[4]
     .map((_, seat) => `<button type="button" class="seat" data-seat="${seat}"><span></span></button>`)
     .join('')}
@@ -31,6 +35,12 @@ const choices = [...app.querySelectorAll<HTMLButtonElement>('[data-count]')]
 const group = app.querySelector<HTMLElement>('.choices')!
 const hint = app.querySelector<HTMLElement>('p')!
 const end = app.querySelector<HTMLButtonElement>('[data-end]')!
+const editNames = app.querySelector<HTMLButtonElement>('[data-names]')!
+const openNames = namesDialog(names, () => {
+  savePlayerNames(storage, names)
+  render()
+})
+editNames.addEventListener('click', () => openNames(table.settings.seatCount))
 
 function render() {
   const { seatCount } = table.settings
@@ -41,7 +51,7 @@ function render() {
     button.hidden = place === undefined
     button.dataset.place = place
     button.toggleAttribute('aria-current', current)
-    const text = current ? String(Math.ceil(remainingMs(table, Date.now()) / 1000)) : `Seat ${seat + 1}`
+    const text = current ? String(Math.ceil(remainingMs(table, Date.now()) / 1000)) : playerName(names, seat)
     const label = button.firstElementChild!
     if (label.textContent !== text) label.textContent = text
   })
@@ -50,6 +60,7 @@ function render() {
   }
   group.hidden = !setup
   end.hidden = setup
+  editNames.hidden = !setup
   hint.textContent = setup ? "Tap the Dealer's Seat to start" : 'Tap to pass the Turn'
 }
 

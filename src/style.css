@@ -47,6 +47,19 @@ button {
   place-items: center;
   font-size: 1.25rem;
   white-space: nowrap;
+  /* Lets the label measure the Seat, so a rotated name can be cut to the Seat's height. */
+  container-type: size;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.seat span {
+  max-width: calc(100cqw - 16px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seat:is([data-place='right'], [data-place='left']) span {
+  max-width: calc(100cqh - 16px);
 }
 
 .seat[data-place='bottom'] {
@@ -112,10 +125,47 @@ button {
   color: #10231c;
 }
 
-.end {
+.corner {
   grid-area: corner;
   align-self: start;
   justify-self: start;
   padding: 12px 8px;
   font-size: 0.875rem;
+}
+
+.names {
+  box-sizing: border-box;
+  width: min(20rem, calc(100vw - 32px));
+  margin-top: max(16px, env(safe-area-inset-top));
+  border: 2px solid #3f6354;
+  border-radius: 16px;
+  background: #10231c;
+  color: inherit;
+}
+
+.names::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.names form {
+  display: grid;
+  gap: 12px;
+}
+
+.names label {
+  display: grid;
+  gap: 4px;
+}
+
+.names input {
+  font: inherit;
+  padding: 8px;
+  border: 2px solid #3f6354;
+  border-radius: 8px;
+  background: #f2efe6;
+  color: #10231c;
+}
+
+.names button {
+  padding: 12px;
 }
