@@ -1,6 +1,7 @@
 import './style.css'
+import { createAlert, phoneDevice } from './alert'
 import { loadSeatCount, saveSeatCount } from './seatCount'
-import { act, isPaused, newTable, remainingMs, type Action, type SeatCount } from './table'
+import { act, isPaused, newTable, remainingMs, timeUp, type Action, type SeatCount } from './table'
 
 // Listed counterclockwise from the bottom edge, so the next Seat is mahjong order on screen.
 const places: Record<SeatCount, string[]> = {
@@ -10,6 +11,8 @@ const places: Record<SeatCount, string[]> = {
 
 const storage = () => localStorage
 let table = newTable(loadSeatCount(storage))
+const device = phoneDevice()
+const alert = createAlert(device)
 
 const app = document.querySelector<HTMLElement>('#app')!
 app.innerHTML = `
@@ -59,6 +62,9 @@ function render() {
   if (pause.textContent !== pauseLabel) pause.textContent = pauseLabel
   pause.dataset.action = paused ? 'resume' : 'pause'
   hint.textContent = setup ? "Tap the Dealer's Seat to start" : paused ? 'Paused' : "Tap here to pass the Turn. On a Call, tap the caller's Seat"
+  const up = timeUp(table, Date.now())
+  document.documentElement.toggleAttribute('data-time-up', up)
+  alert(up)
 }
 
 function actionFor(target: Element): Action {
@@ -73,6 +79,7 @@ function actionFor(target: Element): Action {
 }
 
 document.addEventListener('click', (event) => {
+  device.unlock()
   const action = actionFor(event.target as Element)
   table = act(table, action, Date.now())
   if (action.type === 'chooseSeats') saveSeatCount(storage, table.settings.seatCount)

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { act, newTable, remainingMs, type Action, type Table } from './table'
+import { act, newTable, remainingMs, timeUp, type Action, type Table } from './table'
 
 const play = (table: Table, ...actions: [Action, number][]) =>
   actions.reduce((t, [action, now]) => act(t, action, now), table)
@@ -92,4 +92,22 @@ test('after Resume, a Call gives the caller the Turn with a fresh Countdown', ()
   const table = play(onSeat1(), [{ type: 'pause' }, 6000], [{ type: 'resume' }, 7000], [{ type: 'tapSeat', seat: 3 }, 8000])
   expect(table).toMatchObject({ seat: 3 })
   expect(remainingMs(table, 8000)).toBe(15000)
+})
+
+test('time is up only once the Countdown reaches zero, until the next Turn starts', () => {
+  let table = play(newTable(), [{ type: 'tapSeat', seat: 0 }, 0])
+  expect(timeUp(table, 14999)).toBe(false)
+  expect(timeUp(table, 15000)).toBe(true)
+  table = act(table, { type: 'tapElsewhere' }, 16000)
+  expect(timeUp(table, 16000)).toBe(false)
+})
+
+test('a Countdown paused at zero does not alert, and alerts again on Resume', () => {
+  const paused = play(onSeat1(), [{ type: 'pause' }, 15000])
+  expect(timeUp(paused, 20000)).toBe(false)
+  expect(timeUp(act(paused, { type: 'resume' }, 20000), 20000)).toBe(true)
+})
+
+test("time is never up outside a Hand", () => {
+  expect(timeUp(newTable(), 99999)).toBe(false)
 })

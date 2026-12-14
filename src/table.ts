@@ -51,3 +51,7 @@ export function remainingMs(table: Table, now: number): number {
   if ('remainingMs' in table.countdown) return table.countdown.remainingMs
   return Math.max(0, table.countdown.endsAt - now)
 }
+
+export function timeUp(table: Table, now: number): boolean {
+  return table.phase === 'hand' && !isPaused(table) && remainingMs(table, now) === 0
+}
