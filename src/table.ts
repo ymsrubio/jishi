@@ -1,14 +1,19 @@
 export type SeatCount = 3 | 4
 
+// A running Countdown is a deadline; a paused one is the time left.
+type Countdown = { endsAt: number } | { remainingMs: number }
+
 export type Table = {
   settings: { seatCount: SeatCount; turnSeconds: number }
-} & ({ phase: 'setup' } | { phase: 'hand'; seat: number; countdown: { endsAt: number } })
+} & ({ phase: 'setup' } | { phase: 'hand'; seat: number; countdown: Countdown })
 
 export type Action =
   | { type: 'chooseSeats'; seatCount: SeatCount }
   | { type: 'tapSeat'; seat: number }
   | { type: 'tapElsewhere' }
   | { type: 'endHand' }
+  | { type: 'pause' }
+  | { type: 'resume' }
 
 export function newTable(seatCount: SeatCount = 4): Table {
   return { phase: 'setup', settings: { seatCount, turnSeconds: 15 } }
@@ -25,11 +30,24 @@ export function act(table: Table, action: Action, now: number): Table {
   }
   if (action.type === 'chooseSeats') return table
   if (action.type === 'endHand') return { settings: table.settings, phase: 'setup' }
+  if (action.type === 'pause') {
+    return { ...table, countdown: { remainingMs: remainingMs(table, now) } }
+  }
+  if (action.type === 'resume') {
+    return { ...table, countdown: { endsAt: now + remainingMs(table, now) } }
+  }
+  // Only Resume or End Hand act on a paused table.
+  if ('remainingMs' in table.countdown) return table
   const seat = (table.seat + 1) % table.settings.seatCount
   return { ...table, seat, countdown }
 }
 
+export function isPaused(table: Table): boolean {
+  return table.phase === 'hand' && 'remainingMs' in table.countdown
+}
+
 export function remainingMs(table: Table, now: number): number {
   if (table.phase !== 'hand') return 0
+  if ('remainingMs' in table.countdown) return table.countdown.remainingMs
   return Math.max(0, table.countdown.endsAt - now)
 }
