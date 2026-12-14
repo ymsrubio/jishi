@@ -5,8 +5,12 @@ A mahjong turn timer for one table of slow friends, run on a single shared phone
 ## Language
 
 **Seat**:
-One of the three or four places around the table, optionally carrying a player's name. A Seat has no wind (East, South, West, North).
-_Avoid_: Wind, position, slot
+One of the three or four places around the table, optionally carrying a player's name.
+_Avoid_: Position, slot
+
+**Wind**:
+The East, South, West or North a Seat has during a Hand, set by which Seat is the Dealer's. The Dealer's Seat is East and the others follow in mahjong order. Three Seats have no North.
+_Avoid_: Round wind, prevailing wind
 
 **Player**:
 A person sitting in a Seat.

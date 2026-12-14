@@ -5,7 +5,7 @@ type Countdown = { endsAt: number } | { remainingMs: number }
 
 export type Table = {
   settings: { seatCount: SeatCount; turnSeconds: number }
-} & ({ phase: 'setup' } | { phase: 'hand'; seat: number; countdown: Countdown })
+} & ({ phase: 'setup' } | { phase: 'hand'; dealer: number; seat: number; countdown: Countdown })
 
 export type Action =
   | { type: 'chooseSeats'; seatCount: SeatCount }
@@ -30,7 +30,7 @@ export function act(table: Table, action: Action, now: number): Table {
       return { ...table, settings: { ...table.settings, turnSeconds: action.turnSeconds } }
     }
     if (action.type !== 'tapSeat') return table
-    return { settings: table.settings, phase: 'hand', seat: action.seat, countdown }
+    return { settings: table.settings, phase: 'hand', dealer: action.seat, seat: action.seat, countdown }
   }
   if (action.type === 'chooseSeats' || action.type === 'chooseTurnLength') return table
   if (action.type === 'endHand') return { settings: table.settings, phase: 'setup' }
@@ -44,6 +44,15 @@ export function act(table: Table, action: Action, now: number): Table {
   if ('remainingMs' in table.countdown) return table
   const seat = action.type === 'tapSeat' ? action.seat : (table.seat + 1) % table.settings.seatCount
   return { ...table, seat, countdown }
+}
+
+const winds = ['東 East', '南 South', '西 West', '北 North']
+
+// The Dealer is East, and the winds follow in Turn order. No Seat has one outside a Hand.
+export function seatWind(table: Table, seat: number): string {
+  if (table.phase !== 'hand') return ''
+  const { seatCount } = table.settings
+  return winds[(seat - table.dealer + seatCount) % seatCount] ?? ''
 }
 
 export function isPaused(table: Table): boolean {

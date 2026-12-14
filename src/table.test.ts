@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { act, newTable, remainingMs, timeUp, type Action, type Table } from './table'
+import { act, newTable, remainingMs, seatWind, timeUp, type Action, type Table } from './table'
 
 const play = (table: Table, ...actions: [Action, number][]) =>
   actions.reduce((t, [action, now]) => act(t, action, now), table)
@@ -125,4 +125,28 @@ test('the Turn Length cannot change during a Hand', () => {
 test('a phone can start from a remembered Turn Length', () => {
   const table = play(newTable(4, 20), [{ type: 'tapSeat', seat: 0 }, 0])
   expect(remainingMs(table, 0)).toBe(20000)
+})
+
+const windsOf = (table: Table) => Array.from({ length: table.settings.seatCount }, (_, seat) => seatWind(table, seat))
+
+test("the Dealer's Seat is East and the other winds follow in Turn order", () => {
+  const table = play(newTable(), [{ type: 'tapSeat', seat: 2 }, 0])
+  expect(windsOf(table)).toEqual(['西 West', '北 North', '東 East', '南 South'])
+})
+
+test('with three Seats there is no North', () => {
+  const table = play(newTable(3), [{ type: 'tapSeat', seat: 1 }, 0])
+  expect(windsOf(table)).toEqual(['西 West', '東 East', '南 South'])
+})
+
+test('winds stay put through Turns, Calls and Pause', () => {
+  const start = play(newTable(), [{ type: 'tapSeat', seat: 1 }, 0])
+  const later = play(start, [{ type: 'tapElsewhere' }, 0], [{ type: 'tapSeat', seat: 3 }, 0], [{ type: 'pause' }, 0], [{ type: 'resume' }, 0])
+  expect(windsOf(later)).toEqual(windsOf(start))
+})
+
+test('no Seat has a wind before a Hand, and the next Dealer gets East', () => {
+  const ended = play(newTable(), [{ type: 'tapSeat', seat: 1 }, 0], [{ type: 'endHand' }, 0])
+  expect(windsOf(ended)).toEqual(['', '', '', ''])
+  expect(seatWind(act(ended, { type: 'tapSeat', seat: 3 }, 0), 3)).toBe('東 East')
 })

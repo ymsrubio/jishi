@@ -45,7 +45,7 @@ Read state with this read-only expression:
 
 ```js
 JSON.stringify({
-  seats: [...document.querySelectorAll('[data-seat]')].filter((b) => !b.hidden).map((b) => ({ seat: +b.dataset.seat, place: b.dataset.place, text: b.textContent.trim(), current: b.hasAttribute('aria-current') })),
+  seats: [...document.querySelectorAll('[data-seat]')].filter((b) => !b.hidden).map((b) => ({ seat: +b.dataset.seat, place: b.dataset.place, wind: b.querySelector('small').textContent, text: b.querySelector('.label > span').textContent, current: b.hasAttribute('aria-current') })),
   hint: document.querySelector('.center p').textContent,
   pause: document.querySelector('.pause').hidden ? null : document.querySelector('.pause').textContent,
   timeUp: document.documentElement.hasAttribute('data-time-up'),
