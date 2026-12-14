@@ -58,7 +58,7 @@ function render() {
   const pauseLabel = paused ? 'Resume' : 'Pause'
   if (pause.textContent !== pauseLabel) pause.textContent = pauseLabel
   pause.dataset.action = paused ? 'resume' : 'pause'
-  hint.textContent = setup ? "Tap the Dealer's Seat to start" : paused ? 'Paused' : 'Tap to pass the Turn'
+  hint.textContent = setup ? "Tap the Dealer's Seat to start" : paused ? 'Paused' : "Tap here to pass the Turn. On a Call, tap the caller's Seat"
 }
 
 function actionFor(target: Element): Action {
