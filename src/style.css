@@ -165,10 +165,33 @@ button {
   color: #10231c;
 }
 
+.pause {
+  padding: 16px 24px;
+}
+
+#app[data-paused] .seat[aria-current] {
+  opacity: 0.6;
+}
+
 .end {
   grid-area: corner;
   align-self: start;
   justify-self: start;
   padding: 12px 8px;
   font-size: 0.875rem;
+}
+
+:root[data-time-up] {
+  background: #c4241a;
+}
+
+:root[data-time-up] button {
+  background: #8f1a12;
+  border-color: #ffb4a8;
+}
+
+:root[data-time-up] .seat[aria-current] {
+  background: #ff4d3d;
+  border-color: #fff;
+  color: #fff;
 }
