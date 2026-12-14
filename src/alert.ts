@@ -20,8 +20,12 @@ export function phoneDevice(): Device & { unlock(): void } {
   return {
     // Browsers only allow sound once a tap has started the audio.
     unlock() {
-      audio ??= new AudioContext()
-      if (audio.state !== 'running') void audio.resume()
+      try {
+        audio ??= new AudioContext()
+        if (audio.state !== 'running') void audio.resume()
+      } catch {
+        // No audio costs the sound, never the tap.
+      }
     },
     ring() {
       navigator.vibrate?.([beepMs, gapMs, beepMs, gapMs, beepMs])

@@ -102,6 +102,12 @@ test('time is up only once the Countdown reaches zero, until the next Turn start
   expect(timeUp(table, 16000)).toBe(false)
 })
 
+test('a Countdown paused at zero does not alert, and alerts again on Resume', () => {
+  const paused = play(onSeat1(), [{ type: 'pause' }, 15000])
+  expect(timeUp(paused, 20000)).toBe(false)
+  expect(timeUp(act(paused, { type: 'resume' }, 20000), 20000)).toBe(true)
+})
+
 test("time is never up outside a Hand", () => {
   expect(timeUp(newTable(), 99999)).toBe(false)
 })

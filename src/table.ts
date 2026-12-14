@@ -53,5 +53,5 @@ export function remainingMs(table: Table, now: number): number {
 }
 
 export function timeUp(table: Table, now: number): boolean {
-  return table.phase === 'hand' && remainingMs(table, now) === 0
+  return table.phase === 'hand' && !isPaused(table) && remainingMs(table, now) === 0
 }
