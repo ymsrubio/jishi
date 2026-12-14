@@ -1,7 +1,7 @@
 import './style.css'
 import { createAlert, phoneDevice } from './alert'
 import { loadSeatCount, saveSeatCount } from './seatCount'
-import { act, newTable, remainingMs, timeUp, type Action, type SeatCount } from './table'
+import { act, isPaused, newTable, remainingMs, timeUp, type Action, type SeatCount } from './table'
 
 // Listed counterclockwise from the bottom edge, so the next Seat is mahjong order on screen.
 const places: Record<SeatCount, string[]> = {
@@ -26,6 +26,7 @@ app.innerHTML = `
       <button type="button" data-count="4">4 Seats</button>
     </div>
     <p></p>
+    <button type="button" class="pause"></button>
   </div>
 `
 
@@ -34,10 +35,12 @@ const choices = [...app.querySelectorAll<HTMLButtonElement>('[data-count]')]
 const group = app.querySelector<HTMLElement>('.choices')!
 const hint = app.querySelector<HTMLElement>('p')!
 const end = app.querySelector<HTMLButtonElement>('[data-end]')!
+const pause = app.querySelector<HTMLButtonElement>('.pause')!
 
 function render() {
   const { seatCount } = table.settings
   const setup = table.phase === 'setup'
+  const paused = isPaused(table)
   seats.forEach((button, seat) => {
     const place = places[seatCount][seat]
     const current = table.phase === 'hand' && table.seat === seat
@@ -53,7 +56,12 @@ function render() {
   }
   group.hidden = !setup
   end.hidden = setup
-  hint.textContent = setup ? "Tap the Dealer's Seat to start" : 'Tap to pass the Turn'
+  app.toggleAttribute('data-paused', paused)
+  pause.hidden = setup
+  const pauseLabel = paused ? 'Resume' : 'Pause'
+  if (pause.textContent !== pauseLabel) pause.textContent = pauseLabel
+  pause.dataset.action = paused ? 'resume' : 'pause'
+  hint.textContent = setup ? "Tap the Dealer's Seat to start" : paused ? 'Paused' : "Tap here to pass the Turn. On a Call, tap the caller's Seat"
   const up = timeUp(table, Date.now())
   document.documentElement.toggleAttribute('data-time-up', up)
   alert(up)
@@ -65,6 +73,8 @@ function actionFor(target: Element): Action {
   const choice = target.closest<HTMLElement>('[data-count]')
   if (choice) return { type: 'chooseSeats', seatCount: choice.dataset.count === '3' ? 3 : 4 }
   if (target.closest('[data-end]')) return { type: 'endHand' }
+  const toggle = target.closest<HTMLElement>('.pause')
+  if (toggle) return { type: toggle.dataset.action === 'resume' ? 'resume' : 'pause' }
   return { type: 'tapElsewhere' }
 }
 

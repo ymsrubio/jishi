@@ -112,6 +112,14 @@ button {
   color: #10231c;
 }
 
+.pause {
+  padding: 16px 24px;
+}
+
+#app[data-paused] .seat[aria-current] {
+  opacity: 0.6;
+}
+
 .end {
   grid-area: corner;
   align-self: start;
