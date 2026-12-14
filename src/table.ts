@@ -25,7 +25,7 @@ export function act(table: Table, action: Action, now: number): Table {
   }
   if (action.type === 'chooseSeats') return table
   if (action.type === 'endHand') return { settings: table.settings, phase: 'setup' }
-  const seat = (table.seat + 1) % table.settings.seatCount
+  const seat = action.type === 'tapSeat' ? action.seat : (table.seat + 1) % table.settings.seatCount
   return { ...table, seat, countdown }
 }
 

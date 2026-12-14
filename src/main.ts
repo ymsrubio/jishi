@@ -50,7 +50,7 @@ function render() {
   }
   group.hidden = !setup
   end.hidden = setup
-  hint.textContent = setup ? "Tap the Dealer's Seat to start" : 'Tap to pass the Turn'
+  hint.textContent = setup ? "Tap the Dealer's Seat to start" : "Tap here to pass the Turn. On a Call, tap the caller's Seat"
 }
 
 function actionFor(target: Element): Action {
