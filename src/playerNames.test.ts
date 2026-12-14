@@ -22,6 +22,15 @@ test('a saved Player name is shown on its own Seat', () => {
   expect([0, 1].map((seat) => playerName(names, seat))).toEqual(['Player 1', 'Mei'])
 })
 
+test('with three Seats each Player keeps the name for their place at the table', () => {
+  const names = ['Ann', 'Bo', 'Cy', 'Dee']
+  expect([0, 1, 2].map((seat) => playerName(names, seat, 3))).toEqual(['Ann', 'Bo', 'Dee'])
+})
+
+test('three unnamed Seats are still Player 1 to Player 3', () => {
+  expect([0, 1, 2].map((seat) => playerName([], seat, 3))).toEqual(['Player 1', 'Player 2', 'Player 3'])
+})
+
 test('a name of only spaces counts as unnamed, and spaces around a name are dropped', () => {
   expect(playerName(['   ', ' Mei '], 0)).toBe('Player 1')
   expect(playerName(['   ', ' Mei '], 1)).toBe('Mei')

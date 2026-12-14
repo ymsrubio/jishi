@@ -1,4 +1,4 @@
-import type { PlayerNames } from './playerNames'
+import { namePlace, type PlayerNames } from './playerNames'
 
 // Lives on <body>, outside #app: its taps are not table taps, and #app turns off text selection,
 // which stops typing in iOS Safari.
@@ -16,18 +16,22 @@ export function namesDialog(names: PlayerNames, onChange: () => void) {
   `
   dialog.addEventListener('click', (event) => event.stopPropagation())
   const inputs = [...dialog.querySelectorAll('input')]
-  inputs.forEach((input, seat) => {
+  inputs.forEach((input, place) => {
     input.addEventListener('input', () => {
-      names[seat] = input.value
+      names[place] = input.value
       onChange()
     })
   })
   document.body.append(dialog)
 
   return (seatCount: number) => {
-    inputs.forEach((input, seat) => {
-      input.value = names[seat] ?? ''
-      input.parentElement!.hidden = seat >= seatCount
+    const places = Array.from({ length: seatCount }, (_, seat) => namePlace(seat, seatCount))
+    inputs.forEach((input, place) => {
+      const seat = places.indexOf(place)
+      input.parentElement!.hidden = seat === -1
+      input.parentElement!.firstChild!.textContent = `Seat ${seat + 1}`
+      input.placeholder = `Player ${seat + 1}`
+      input.value = names[place] ?? ''
     })
     dialog.showModal()
   }

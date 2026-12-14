@@ -98,7 +98,7 @@ function render() {
     button.hidden = place === undefined
     button.dataset.place = place
     button.toggleAttribute('aria-current', current)
-    const text = current ? String(Math.ceil(remainingMs(table, Date.now()) / 1000)) : playerName(names, seat)
+    const text = current ? String(Math.ceil(remainingMs(table, Date.now()) / 1000)) : playerName(names, seat, seatCount)
     const label = button.firstElementChild!
     if (label.textContent !== text) label.textContent = text
   })

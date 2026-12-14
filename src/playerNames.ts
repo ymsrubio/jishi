@@ -1,11 +1,16 @@
 type Store = Pick<Storage, 'getItem' | 'setItem'>
 const key = 'jishi.playerNames'
 
-// One entry per Seat, by Seat index; '' or a missing entry is an unnamed Seat.
+// One entry per place at the table (bottom, right, top, left); '' or a missing entry is unnamed.
 export type PlayerNames = string[]
 
-export function playerName(names: PlayerNames, seat: number): string {
-  return names[seat]?.trim() || `Player ${seat + 1}`
+// With three Seats the third one is on the left, so its name is the left place's.
+export function namePlace(seat: number, seatCount: number): number {
+  return seatCount === 3 && seat === 2 ? 3 : seat
+}
+
+export function playerName(names: PlayerNames, seat: number, seatCount = 4): string {
+  return names[namePlace(seat, seatCount)]?.trim() || `Player ${seat + 1}`
 }
 
 export function loadPlayerNames(store: () => Store): PlayerNames {
