@@ -1,5 +1,7 @@
 import './style.css'
 import { createAlert, phoneDevice } from './alert'
+import { namesDialog } from './namesDialog'
+import { loadPlayerNames, playerName, savePlayerNames } from './playerNames'
 import { loadSeatCount, saveSeatCount } from './seatCount'
 import { act, isPaused, newTable, remainingMs, timeUp, type Action, type SeatCount } from './table'
 import { loadTurnLength, parseTurnLength, presets, saveTurnLength } from './turnLength'
@@ -14,10 +16,12 @@ const storage = () => localStorage
 let table = newTable(loadSeatCount(storage), loadTurnLength(storage))
 const device = phoneDevice()
 const alert = createAlert(device)
+const names = loadPlayerNames(storage)
 
 const app = document.querySelector<HTMLElement>('#app')!
 app.innerHTML = `
-  <button type="button" class="end" data-end>End Hand</button>
+  <button type="button" class="corner" data-end>End Hand</button>
+  <button type="button" class="corner" data-names>Names</button>
   ${places[4]
     .map((_, seat) => `<button type="button" class="seat" data-seat="${seat}"><span></span></button>`)
     .join('')}
@@ -77,6 +81,12 @@ length.addEventListener('submit', (event) => {
   event.preventDefault()
   custom.blur()
 })
+const editNames = app.querySelector<HTMLButtonElement>('[data-names]')!
+const openNames = namesDialog(names, () => {
+  savePlayerNames(storage, names)
+  render()
+})
+editNames.addEventListener('click', () => openNames(table.settings.seatCount))
 
 function render() {
   const { seatCount } = table.settings
@@ -88,7 +98,7 @@ function render() {
     button.hidden = place === undefined
     button.dataset.place = place
     button.toggleAttribute('aria-current', current)
-    const text = current ? String(Math.ceil(remainingMs(table, Date.now()) / 1000)) : `Seat ${seat + 1}`
+    const text = current ? String(Math.ceil(remainingMs(table, Date.now()) / 1000)) : playerName(names, seat, seatCount)
     const label = button.firstElementChild!
     if (label.textContent !== text) label.textContent = text
   })
@@ -110,6 +120,7 @@ function render() {
   const up = timeUp(table, Date.now())
   document.documentElement.toggleAttribute('data-time-up', up)
   alert(up)
+  editNames.hidden = !setup
 }
 
 function actionFor(target: Element): Action {
