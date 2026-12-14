@@ -15,3 +15,9 @@ Single-context. See `docs/agents/domain.md`.
 ### External peers
 
 host-only: reviews never call an external AI CLI. See `docs/agents/cross-model.json`.
+
+## Commands
+
+- Run: `npm run dev` (serves http://localhost:5173/jishi/)
+- Test: `npm test`
+- Type-check and build: `npm run build`
