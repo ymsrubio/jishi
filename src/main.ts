@@ -5,6 +5,7 @@ import { loadPlayerNames, playerName, savePlayerNames } from './playerNames'
 import { loadSeatCount, saveSeatCount } from './seatCount'
 import { act, isPaused, newTable, remainingMs, timeUp, type Action, type SeatCount } from './table'
 import { loadTurnLength, parseTurnLength, presets, saveTurnLength } from './turnLength'
+import { screenKeeper } from './wakeLock'
 
 // Listed counterclockwise from the bottom edge, so the next Seat is mahjong order on screen.
 const places: Record<SeatCount, string[]> = {
@@ -17,6 +18,10 @@ let table = newTable(loadSeatCount(storage), loadTurnLength(storage))
 const device = phoneDevice()
 const alert = createAlert(device)
 const names = loadPlayerNames(storage)
+const keepAwake = screenKeeper({
+  wakeLock: navigator.wakeLock,
+  visible: () => document.visibilityState === 'visible',
+})
 
 const app = document.querySelector<HTMLElement>('#app')!
 app.innerHTML = `
@@ -142,7 +147,12 @@ document.addEventListener('click', (event) => {
   table = act(table, action, Date.now())
   if (action.type === 'chooseSeats') saveSeatCount(storage, table.settings.seatCount)
   render()
+  keepAwake(table.phase === 'hand')
 })
+
+document.addEventListener('visibilitychange', () => keepAwake(table.phase === 'hand'))
+
+if (import.meta.env.PROD) navigator.serviceWorker?.register(`${import.meta.env.BASE_URL}sw.js`)
 
 setInterval(render, 100)
 showCustom()
