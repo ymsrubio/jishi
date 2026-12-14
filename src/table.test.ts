@@ -67,3 +67,29 @@ test("only a tap on a Seat starts a Hand, and until then there's no Countdown", 
   expect(table).toEqual(newTable())
   expect(remainingMs(table, 0)).toBe(0)
 })
+
+const onSeat1 = () => play(newTable(), [{ type: 'tapSeat', seat: 1 }, 0])
+
+test('pausing freezes the Countdown', () => {
+  const table = play(onSeat1(), [{ type: 'pause' }, 6000])
+  expect(remainingMs(table, 60000)).toBe(9000)
+})
+
+test('resuming continues the same Seat from the time that was left', () => {
+  const table = play(onSeat1(), [{ type: 'pause' }, 6000], [{ type: 'resume' }, 60000])
+  expect(table).toMatchObject({ seat: 1 })
+  expect(remainingMs(table, 60000)).toBe(9000)
+  expect(remainingMs(table, 64000)).toBe(5000)
+})
+
+test('while paused no tap changes the Seat or restarts the Countdown', () => {
+  const paused = play(onSeat1(), [{ type: 'pause' }, 6000])
+  expect(act(paused, { type: 'tapElsewhere' }, 7000)).toEqual(paused)
+  expect(act(paused, { type: 'tapSeat', seat: 3 }, 7000)).toEqual(paused)
+})
+
+test('after Resume, a Call gives the caller the Turn with a fresh Countdown', () => {
+  const table = play(onSeat1(), [{ type: 'pause' }, 6000], [{ type: 'resume' }, 7000], [{ type: 'tapSeat', seat: 3 }, 8000])
+  expect(table).toMatchObject({ seat: 3 })
+  expect(remainingMs(table, 8000)).toBe(15000)
+})
