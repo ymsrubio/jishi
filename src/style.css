@@ -52,13 +52,25 @@ button {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 
-.seat span {
+.seat .label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   max-width: calc(100cqw - 16px);
+}
+
+.seat .label > * {
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.seat:is([data-place='right'], [data-place='left']) span {
+.seat small {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.seat:is([data-place='right'], [data-place='left']) .label {
   max-width: calc(100cqh - 16px);
 }
 
@@ -79,15 +91,15 @@ button {
 }
 
 /* Each label reads upright for the Player sitting on that side. */
-.seat[data-place='right'] span {
+.seat[data-place='right'] .label {
   rotate: -90deg;
 }
 
-.seat[data-place='top'] span {
+.seat[data-place='top'] .label {
   rotate: 180deg;
 }
 
-.seat[data-place='left'] span {
+.seat[data-place='left'] .label {
   rotate: 90deg;
 }
 
@@ -98,6 +110,12 @@ button {
   font-size: min(5rem, 20vw);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* A side Seat is narrow, and the wind sits next to the number there. */
+.seat[aria-current]:is([data-place='right'], [data-place='left']) {
+  font-size: min(5rem, 17vw);
 }
 
 .center {

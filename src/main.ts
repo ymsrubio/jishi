@@ -3,7 +3,7 @@ import { createAlert, phoneDevice } from './alert'
 import { namesDialog } from './namesDialog'
 import { loadPlayerNames, playerName, savePlayerNames } from './playerNames'
 import { loadSeatCount, saveSeatCount } from './seatCount'
-import { act, isPaused, newTable, remainingMs, timeUp, type Action, type SeatCount } from './table'
+import { act, isPaused, newTable, remainingMs, seatWind, timeUp, type Action, type SeatCount } from './table'
 import { loadTurnLength, parseTurnLength, presets, saveTurnLength } from './turnLength'
 import { screenKeeper } from './wakeLock'
 
@@ -28,7 +28,7 @@ app.innerHTML = `
   <button type="button" class="corner" data-end>End Hand</button>
   <button type="button" class="corner" data-names>Names</button>
   ${places[4]
-    .map((_, seat) => `<button type="button" class="seat" data-seat="${seat}"><span></span></button>`)
+    .map((_, seat) => `<button type="button" class="seat" data-seat="${seat}"><span class="label"><small></small><span></span></span></button>`)
     .join('')}
   <div class="center">
     <div class="choices" role="group" aria-label="Number of Seats">
@@ -104,8 +104,10 @@ function render() {
     button.dataset.place = place
     button.toggleAttribute('aria-current', current)
     const text = current ? String(Math.ceil(remainingMs(table, Date.now()) / 1000)) : playerName(names, seat, seatCount)
-    const label = button.firstElementChild!
-    if (label.textContent !== text) label.textContent = text
+    const [wind, value] = button.firstElementChild!.children
+    const windText = seatWind(table, seat)
+    if (wind.textContent !== windText) wind.textContent = windText
+    if (value.textContent !== text) value.textContent = text
   })
   for (const choice of choices) {
     choice.setAttribute('aria-pressed', String(Number(choice.dataset.count) === seatCount))
