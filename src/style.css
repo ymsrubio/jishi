@@ -119,3 +119,18 @@ button {
   padding: 12px 8px;
   font-size: 0.875rem;
 }
+
+:root[data-time-up] {
+  background: #c4241a;
+}
+
+:root[data-time-up] button {
+  background: #8f1a12;
+  border-color: #ffb4a8;
+}
+
+:root[data-time-up] .seat[aria-current] {
+  background: #ff4d3d;
+  border-color: #fff;
+  color: #fff;
+}

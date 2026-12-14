@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { act, newTable, remainingMs, type Action, type Table } from './table'
+import { act, newTable, remainingMs, timeUp, type Action, type Table } from './table'
 
 const play = (table: Table, ...actions: [Action, number][]) =>
   actions.reduce((t, [action, now]) => act(t, action, now), table)
@@ -54,4 +54,16 @@ test("only a tap on a Seat starts a Hand, and until then there's no Countdown", 
   const table = play(newTable(), [{ type: 'tapElsewhere' }, 0])
   expect(table).toEqual(newTable())
   expect(remainingMs(table, 0)).toBe(0)
+})
+
+test('time is up only once the Countdown reaches zero, until the next Turn starts', () => {
+  let table = play(newTable(), [{ type: 'tapSeat', seat: 0 }, 0])
+  expect(timeUp(table, 14999)).toBe(false)
+  expect(timeUp(table, 15000)).toBe(true)
+  table = act(table, { type: 'tapElsewhere' }, 16000)
+  expect(timeUp(table, 16000)).toBe(false)
+})
+
+test("time is never up outside a Hand", () => {
+  expect(timeUp(newTable(), 99999)).toBe(false)
 })
