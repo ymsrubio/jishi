@@ -118,6 +118,12 @@ button {
   font-size: min(5rem, 17vw);
 }
 
+/* Three digits are too wide here. The line keeps its full height (0.8 * 1.25 = 1), so the wind stays put at 99. */
+.seat:is([data-place='bottom'], [data-place='top']) [data-long] {
+  font-size: 0.8em;
+  line-height: 1.25;
+}
+
 .center {
   grid-area: center;
   display: flex;

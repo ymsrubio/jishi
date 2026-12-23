@@ -108,6 +108,7 @@ function render() {
     const windText = seatWind(table, seat)
     if (wind.textContent !== windText) wind.textContent = windText
     if (value.textContent !== text) value.textContent = text
+    value.toggleAttribute('data-long', current && text.length > 2)
   })
   for (const choice of choices) {
     choice.setAttribute('aria-pressed', String(Number(choice.dataset.count) === seatCount))
