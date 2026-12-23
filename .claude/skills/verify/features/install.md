@@ -21,4 +21,3 @@ Preconditions: `npm run build` has run. The built-in browser cannot register a s
 ## Gotchas
 
 - Home screen install and screen wake need a real phone.
-- On a very slow connection just after a deploy the app can fail to load. Known issue.
