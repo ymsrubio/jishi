@@ -20,7 +20,8 @@ Preconditions: baseline.
 - **Preset.** Tap `20`. `pressed` includes `20` and `saved` has `jishi.turnSeconds` of `20`.
 - **Custom.** Tap the Custom box, type `45`, press Return. Reload. The box reads `45`. Start a Hand and the Seat reads `45` or `44`.
 - **Invalid.** After `End Hand`, type `700`, press Return. `error` reads `Use 1 to 600 whole seconds` and `saved` still has `45`.
+- **Invalid, then a Seat.** Type `0` and tap a Seat without pressing Return. `endHidden` stays `true` and `error` stays. Fix the value, clear it or tap a Preset, and the next Seat tap starts the Hand.
 
 ## Gotchas
 
-- Tapping a Seat while the box holds an invalid value starts the Hand with the old length and hides the error. Known issue.
+- An invalid value is never saved. Clearing the box brings back the last valid Turn Length.
