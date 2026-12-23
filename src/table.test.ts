@@ -41,9 +41,16 @@ test("after a Call, Turns continue in mahjong order from the caller's Seat", () 
   expect(table).toMatchObject({ seat: 3 })
 })
 
-test("tapping the current Player's own Seat keeps the Turn there and restarts the Countdown", () => {
+test('tapping the current Seat passes the Turn to the next Seat with a fresh Countdown', () => {
   const table = play(newTable(), [{ type: 'tapSeat', seat: 1 }, 0], [{ type: 'tapSeat', seat: 1 }, 9000])
-  expect(table).toMatchObject({ seat: 1 })
+  expect(table).toMatchObject({ seat: 2 })
+  expect(remainingMs(table, 9000)).toBe(15000)
+})
+
+test.each([3, 4] as const)('with %i Seats, tapping the current Seat passes the Turn from the last Seat to the first', (seatCount) => {
+  const last = seatCount - 1
+  const table = play(newTable(seatCount), [{ type: 'tapSeat', seat: last }, 0], [{ type: 'tapSeat', seat: last }, 9000])
+  expect(table).toMatchObject({ seat: 0 })
   expect(remainingMs(table, 9000)).toBe(15000)
 })
 
@@ -85,6 +92,7 @@ test('resuming continues the same Seat from the time that was left', () => {
 test('while paused no tap changes the Seat or restarts the Countdown', () => {
   const paused = play(onSeat1(), [{ type: 'pause' }, 6000])
   expect(act(paused, { type: 'tapElsewhere' }, 7000)).toEqual(paused)
+  expect(act(paused, { type: 'tapSeat', seat: 1 }, 7000)).toEqual(paused)
   expect(act(paused, { type: 'tapSeat', seat: 3 }, 7000)).toEqual(paused)
 })
 

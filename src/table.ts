@@ -42,7 +42,8 @@ export function act(table: Table, action: Action, now: number): Table {
   }
   // Only Resume or End Hand act on a paused table.
   if ('remainingMs' in table.countdown) return table
-  const seat = action.type === 'tapSeat' ? action.seat : (table.seat + 1) % table.settings.seatCount
+  const isCall = action.type === 'tapSeat' && action.seat !== table.seat
+  const seat = isCall ? action.seat : (table.seat + 1) % table.settings.seatCount
   return { ...table, seat, countdown }
 }
 
