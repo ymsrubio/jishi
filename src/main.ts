@@ -146,6 +146,7 @@ document.addEventListener('click', (event) => {
   const preset = (event.target as Element).closest<HTMLElement>('[data-seconds]')
   if (preset) return chooseTurnLength(Number(preset.dataset.seconds))
   const action = actionFor(event.target as Element)
+  if (action.type === 'tapSeat' && custom.hasAttribute('aria-invalid')) return
   table = act(table, action, Date.now())
   if (action.type === 'chooseSeats') saveSeatCount(storage, table.settings.seatCount)
   render()
